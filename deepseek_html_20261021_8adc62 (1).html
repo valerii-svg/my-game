@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HTML-Детектив 🔍</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Rubik:wght@400;600;800&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg-1: #0a0a14;
+    --card: #1a1a2e;
+    --card-2: #22223a;
+    --accent: #48dbfb;
+    --accent-2: #a29bfe;
+    --success: #4ade80;
+    --error: #ff6b6b;
+    --warning: #feca57;
+    --text: #e6edf3;
+    --muted: #8b8ba7;
+  }
+
+  html, body { height: 100%; }
+
+  body {
+    font-family: 'Rubik', sans-serif;
+    background: var(--bg-1);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 20px;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(1px 1px at 20% 30%, rgba(255,255,255,0.7), transparent),
+      radial-gradient(1px 1px at 80% 70%, rgba(255,255,255,0.6), transparent),
+      radial-gradient(1.5px 1.5px at 50% 10%, rgba(72,219,251,0.8), transparent),
+      radial-gradient(1px 1px at 10% 80%, rgba(162,155,254,0.7), transparent),
+      radial-gradient(1px 1px at 90% 20%, rgba(255,255,255,0.5), transparent);
+    background-size: 550px 550px, 400px 400px, 600px 600px, 500px 500px, 450px 450px;
+    animation: twinkle 8s ease-in-out infinite alternate;
+    z-index: -2;
+    pointer-events: none;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 20% 0%, rgba(72,219,251,0.15), transparent 50%),
+      radial-gradient(ellipse at 80% 100%, rgba(162,155,254,0.15), transparent 50%);
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  @keyframes twinkle {
+    0% { opacity: 0.5; }
+    100% { opacity: 1; }
+  }
+
+  .container { max-width: 960px; margin: 0 auto; position: relative; }
+
+  h1 {
+    text-align: center;
+    margin-bottom: 8px;
+    font-size: 2.6em;
+    font-weight: 800;
+    letter-spacing: -1px;
+    background: linear-gradient(90deg, #ff6b6b, #feca57, #48dbfb, #a29bfe, #ff6b6b);
+    background-size: 300% 100%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: shine 5s linear infinite;
+    filter: drop-shadow(0 4px 20px rgba(72,219,251,0.3));
+  }
+
+  @keyframes shine {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 300% 50%; }
+  }
+
+  .subtitle {
+    text-align: center;
+    color: var(--muted);
+    margin-bottom: 20px;
+    font-size: 1.05em;
+  }
+
+  /* ===== ПЕРЕКЛЮЧАТЕЛЬ РЕЖИМОВ ===== */
+  .mode-switch {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+
+  .mode-btn {
+    padding: 12px 24px;
+    border-radius: 12px;
+    border: 2px solid rgba(72,219,251,0.2);
+    background: var(--card);
+    color: var(--muted);
+    font-family: 'Rubik', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.25s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .mode-btn:hover { border-color: var(--accent); color: var(--text); }
+  .mode-btn.active {
+    background: linear-gradient(135deg, var(--accent), #0abde3);
+    color: #0a0a14;
+    border-color: transparent;
+    box-shadow: 0 4px 20px rgba(72,219,251,0.4);
+    transform: translateY(-2px);
+  }
+
+  /* ===== ВЫБОР СЛОЖНОСТИ ===== */
+  .difficulty-bar {
+    background: linear-gradient(135deg, var(--card), var(--card-2));
+    border: 1px solid rgba(72,219,251,0.15);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 20px;
+  }
+
+  .difficulty-label {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.85em;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 10px;
+    font-weight: 700;
+  }
+
+  .difficulty-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .diff-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    border: 2px solid rgba(255,255,255,0.1);
+    background: rgba(0,0,0,0.3);
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .diff-btn:hover { transform: translateY(-3px) scale(1.05); }
+
+  /* Градиент цветов по сложности */
+  .diff-btn[data-d="1"]  { --dc: #4ade80; }
+  .diff-btn[data-d="2"]  { --dc: #86efac; }
+  .diff-btn[data-d="3"]  { --dc: #fde047; }
+  .diff-btn[data-d="4"]  { --dc: #fbbf24; }
+  .diff-btn[data-d="5"]  { --dc: #fb923c; }
+  .diff-btn[data-d="6"]  { --dc: #f87171; }
+  .diff-btn[data-d="7"]  { --dc: #ef4444; }
+  .diff-btn[data-d="8"]  { --dc: #dc2626; }
+  .diff-btn[data-d="9"]  { --dc: #a855f7; }
+  .diff-btn[data-d="10"] { --dc: #7c3aed; }
+
+  .diff-btn.active {
+    background: var(--dc);
+    color: #0a0a14;
+    border-color: var(--dc);
+    box-shadow: 0 0 20px var(--dc);
+    transform: translateY(-2px);
+  }
+
+  .diff-info {
+    text-align: center;
+    margin-top: 10px;
+    font-size: 0.85em;
+    color: var(--muted);
+  }
+
+  .diff-info strong { color: var(--accent); }
+
+  /* ===== СТАТИСТИКА ===== */
+  .stats {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+
+  .stat-card {
+    flex: 1;
+    min-width: 100px;
+    background: linear-gradient(135deg, var(--card), var(--card-2));
+    padding: 12px 16px;
+    border-radius: 12px;
+    text-align: center;
+    border: 1px solid rgba(72,219,251,0.15);
+    transition: transform 0.3s, border-color 0.3s;
+  }
+
+  .stat-card:hover { transform: translateY(-3px); border-color: var(--accent); }
+
+  .stat-label {
+    font-size: 0.75em;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+
+  .stat-value {
+    font-size: 1.4em;
+    font-weight: 800;
+    color: var(--accent);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .stat-value.bump { animation: bump 0.4s ease; }
+  @keyframes bump {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.4); color: var(--warning); }
+    100% { transform: scale(1); }
+  }
+
+  .progress {
+    height: 8px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 24px;
+  }
+
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2), var(--accent));
+    background-size: 200% 100%;
+    transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    width: 0%;
+    border-radius: 4px;
+    animation: flow 2s linear infinite;
+    box-shadow: 0 0 15px rgba(72,219,251,0.5);
+  }
+
+  @keyframes flow {
+    0% { background-position: 0% 0; }
+    100% { background-position: 200% 0; }
+  }
+
+  .task {
+    background: linear-gradient(135deg, var(--card), var(--card-2));
+    padding: 20px;
+    border-radius: 14px;
+    margin-bottom: 16px;
+    border-left: 4px solid var(--accent);
+    animation: slideIn 0.5s ease;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(-20px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .task h2 {
+    color: var(--accent);
+    margin-bottom: 8px;
+    font-size: 1.15em;
+  }
+
+  .task p { color: var(--muted); line-height: 1.5; margin-bottom: 8px; }
+
+  .checklist {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 12px;
+    padding: 12px;
+    background: rgba(0,0,0,0.25);
+    border-radius: 10px;
+  }
+
+  .checklist-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.9em;
+    color: var(--muted);
+    transition: color 0.3s;
+  }
+
+  .checklist-item.done { color: var(--success); }
+  .checklist-item .box {
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    border: 2px solid currentColor;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    flex-shrink: 0;
+    transition: all 0.3s;
+  }
+
+  .checklist-item.done .box {
+    background: var(--success);
+    border-color: var(--success);
+    color: #0a0a14;
+  }
+
+  .code-box {
+    background: #0d1117;
+    border-radius: 14px;
+    margin-bottom: 16px;
+    border: 1px solid #30363d;
+    overflow: hidden;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+
+  .code-box:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 30px rgba(72,219,251,0.2);
+  }
+
+  .code-box.error-shake {
+    animation: shake 0.4s ease;
+    border-color: var(--error);
+    box-shadow: 0 0 30px rgba(255,107,107,0.3);
+  }
+
+  .code-box.success-glow { animation: successGlow 0.6s ease; }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-8px); }
+    40% { transform: translateX(8px); }
+    60% { transform: translateX(-5px); }
+    80% { transform: translateX(5px); }
+  }
+
+  @keyframes successGlow {
+    0% { box-shadow: 0 0 0 rgba(74,222,128,0); }
+    50% { box-shadow: 0 0 40px rgba(74,222,128,0.6); border-color: var(--success); }
+    100% { box-shadow: 0 0 0 rgba(74,222,128,0); }
+  }
+
+  .code-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    background: #161b22;
+    border-bottom: 1px solid #30363d;
+  }
+
+  .dot { width: 12px; height: 12px; border-radius: 50%; }
+  .dot.red { background: #ff5f56; }
+  .dot.yellow { background: #ffbd2e; }
+  .dot.green { background: #27c93f; }
+
+  .code-filename {
+    margin-left: auto;
+    color: #8b949e;
+    font-size: 0.8em;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .editor-wrap { position: relative; display: grid; }
+
+  #highlight {
+    position: absolute;
+    inset: 0;
+    padding: 15px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    pointer-events: none;
+    color: var(--text);
+    overflow: hidden;
+    z-index: 1;
+  }
+
+  #codeEditor {
+    position: relative;
+    width: 100%;
+    min-height: 240px;
+    padding: 15px;
+    background: transparent;
+    color: transparent;
+    caret-color: var(--accent);
+    border: none;
+    outline: none;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    line-height: 1.6;
+    resize: vertical;
+    z-index: 2;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+  }
+
+  #codeEditor::selection { background: rgba(72,219,251,0.3); }
+
+  .tok-tag { color: #ff7b72; }
+  .tok-attr { color: #79c0ff; }
+  .tok-string { color: #a5d6ff; }
+  .tok-bracket { color: #8b949e; }
+  .tok-text { color: #e6edf3; }
+  .tok-doctype { color: #8b949e; font-style: italic; }
+
+  .buttons {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  @media (max-width: 700px) {
+    .buttons { grid-template-columns: 1fr 1fr; }
+  }
+
+  button {
+    padding: 12px 18px;
+    border: none;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    font-family: 'Rubik', sans-serif;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+
+  button:hover { transform: translateY(-2px); }
+  button:active { transform: translateY(0) scale(0.98); }
+
+  .btn-check {
+    background: linear-gradient(135deg, #48dbfb, #0abde3);
+    color: #0a0a14;
+    box-shadow: 0 4px 15px rgba(72,219,251,0.3);
+  }
+
+  .btn-preview {
+    background: linear-gradient(135deg, #feca57, #f39c12);
+    color: #0a0a14;
+    box-shadow: 0 4px 15px rgba(254,202,87,0.3);
+  }
+
+  .btn-hint {
+    background: linear-gradient(135deg, #a29bfe, #6c5ce7);
+    color: #0a0a14;
+    box-shadow: 0 4px 15px rgba(162,155,254,0.3);
+  }
+
+  .btn-skip {
+    background: linear-gradient(135deg, #444, #2d2d44);
+    color: #ccc;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+
+  .message {
+    padding: 15px 20px;
+    border-radius: 12px;
+    font-weight: 600;
+    display: none;
+    animation: msgIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    margin-bottom: 16px;
+    font-size: 0.95em;
+  }
+
+  @keyframes msgIn {
+    from { opacity: 0; transform: scale(0.9) translateY(-10px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .message.success {
+    background: linear-gradient(135deg, rgba(74,222,128,0.15), rgba(34,197,94,0.1));
+    color: var(--success);
+    border: 1px solid var(--success);
+    display: block;
+    box-shadow: 0 0 30px rgba(74,222,128,0.2);
+  }
+  .message.error {
+    background: linear-gradient(135deg, rgba(255,107,107,0.15), rgba(220,38,38,0.1));
+    color: var(--error);
+    border: 1px solid var(--error);
+    display: block;
+    box-shadow: 0 0 30px rgba(255,107,107,0.2);
+  }
+  .message.info {
+    background: linear-gradient(135deg, rgba(254,202,87,0.15), rgba(243,156,18,0.1));
+    color: var(--warning);
+    border: 1px solid var(--warning);
+    display: block;
+    box-shadow: 0 0 30px rgba(254,202,87,0.2);
+  }
+
+  #preview {
+    background: white;
+    color: black;
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 16px;
+    display: none;
+    animation: msgIn 0.4s ease;
+    border: 2px solid var(--accent);
+    box-shadow: 0 0 30px rgba(72,219,251,0.2);
+    font-family: 'Rubik', sans-serif;
+  }
+
+  #preview::before {
+    content: '👁️ Превью';
+    display: block;
+    font-size: 0.75em;
+    color: #666;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px dashed #ddd;
+    font-weight: 700;
+  }
+
+  #preview img { max-width: 100%; }
+  #preview a { color: #0066cc; }
+
+  .win-screen {
+    text-align: center;
+    padding: 50px 30px;
+    background: linear-gradient(135deg, var(--card), var(--card-2));
+    border-radius: 20px;
+    display: none;
+    border: 2px solid var(--success);
+    box-shadow: 0 0 60px rgba(74,222,128,0.3);
+    animation: msgIn 0.6s ease;
+  }
+
+  .win-screen::before {
+    content: '🏆';
+    font-size: 5em;
+    display: block;
+    margin-bottom: 15px;
+    animation: trophyBounce 1s ease infinite;
+  }
+
+  @keyframes trophyBounce {
+    0%, 100% { transform: translateY(0) rotate(-5deg); }
+    50% { transform: translateY(-15px) rotate(5deg); }
+  }
+
+  .win-screen h2 {
+    color: var(--success);
+    font-size: 2.2em;
+    margin-bottom: 12px;
+  }
+
+  .win-screen p { margin-bottom: 12px; color: var(--muted); font-size: 1.1em; }
+  .win-screen strong { color: var(--warning); font-size: 1.3em; }
+
+  .win-stars {
+    font-size: 2.5em;
+    margin-bottom: 15px;
+    letter-spacing: 8px;
+  }
+
+  .confetti {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    pointer-events: none;
+    z-index: 9999;
+    animation: confettiFall 3s linear forwards;
+  }
+
+  @keyframes confettiFall {
+    0% { transform: translateY(-100vh) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+
+  .particle {
+    position: fixed;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    animation: particleFly 0.8s ease-out forwards;
+  }
+
+  @keyframes particleFly {
+    0% { transform: translate(0, 0) scale(1); opacity: 1; }
+    100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
+  }
+
+  @media (max-width: 600px) {
+    h1 { font-size: 1.9em; }
+    body { padding: 12px; }
+    .stat-card { min-width: 80px; padding: 10px; }
+    .stat-value { font-size: 1.1em; }
+    button { font-size: 13px; padding: 10px 12px; }
+    .mode-btn { font-size: 13px; padding: 10px 16px; }
+    .diff-btn { width: 36px; height: 36px; font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>🔍 HTML-Детектив</h1>
+  <p class="subtitle">Выбери режим и сложность — и вперёд!</p>
+
+  <div class="mode-switch">
+    <button class="mode-btn active" id="modeFix" onclick="switchMode('fix')">🔍 Найди ошибку</button>
+    <button class="mode-btn" id="modeWrite" onclick="switchMode('write')">✏️ Напиши код</button>
+  </div>
+
+  <div class="difficulty-bar">
+    <div class="difficulty-label">Уровень сложности</div>
+    <div class="difficulty-buttons" id="diffButtons"></div>
+    <div class="diff-info" id="diffInfo"></div>
+  </div>
+
+  <div class="stats">
+    <div class="stat-card">
+      <div class="stat-label">Уровень</div>
+      <div class="stat-value" id="level">1/6</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Очки</div>
+      <div class="stat-value" id="score">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Подсказки</div>
+      <div class="stat-value" id="hints">3</div>
+    </div>
+  </div>
+
+  <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+
+  <div id="gameArea">
+    <div class="task">
+      <h2>📋 <span id="taskTitle">Задание</span></h2>
+      <p id="taskDesc"></p>
+      <div id="taskChecklist"></div>
+    </div>
+
+    <div class="code-box" id="codeBox">
+      <div class="code-header">
+        <span class="dot red"></span>
+        <span class="dot yellow"></span>
+        <span class="dot green"></span>
+        <span class="code-filename">index.html</span>
+      </div>
+      <div class="editor-wrap">
+        <pre id="highlight"></pre>
+        <textarea id="codeEditor" spellcheck="false"></textarea>
+      </div>
+    </div>
+
+    <div class="buttons">
+      <button class="btn-check" onclick="checkCode()">✅ Проверить</button>
+      <button class="btn-preview" onclick="showPreview()">👁️ Превью</button>
+      <button class="btn-hint" onclick="showHint()">💡 Подсказка</button>
+      <button class="btn-skip" onclick="skipLevel()">⏭️ Пропуск</button>
+    </div>
+
+    <div class="message" id="message"></div>
+    <div id="preview"></div>
+  </div>
+
+  <div class="win-screen" id="winScreen">
+    <h2>Победа!</h2>
+    <div class="win-stars" id="winStars"></div>
+    <p id="winText">Ты настоящий HTML-детектив!</p>
+    <p>Итоговый счёт: <strong id="finalScore">0</strong></p>
+    <p style="font-size:0.9em;margin-top:20px;">🎲 В следующий раз будут <strong>другие задания</strong>!</p>
+    <button class="btn-check" onclick="restart()" style="max-width:240px;margin:20px auto 0;width:100%;">🔄 Играть снова</button>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   БИБЛИОТЕКА: "НАЙДИ ОШИБКУ"
+   difficulty: минимальный уровень сложности задания (1–10)
+   ============================================================ */
+const fixLibrary = [
+  {
+    title: "Заголовок", difficulty: 1,
+    desc: "Открывающий и закрывающий теги не совпадают. Исправь тег.",
+    variants: [
+      { bad: "<h1>Привет, мир!</h2>", good: /<h1[^>]*>[\s\S]*?<\/h1>/i },
+      { bad: "<h2>Добро пожаловать!</h3>", good: /<h2[^>]*>[\s\S]*?<\/h2>/i },
+      { bad: "<h3>Мой заголовок</h1>", good: /<h3[^>]*>[\s\S]*?<\/h3>/i }
+    ],
+    hint: "Открывающий и закрывающий теги должны совпадать. Посмотри на цифру."
+  },
+  {
+    title: "Картинка", difficulty: 1,
+    desc: "Картинка не отображается. У тега img не хватает важного атрибута.",
+    variants: [
+      { bad: '<img alt="Котик" width="150">', good: /<img[^>]*\bsrc\s*=/i },
+      { bad: '<img alt="Пейзаж" width="200" height="150">', good: /<img[^>]*\bsrc\s*=/i },
+      { bad: '<img alt="Логотип">', good: /<img[^>]*\bsrc\s*=/i }
+    ],
+    hint: 'Добавь атрибут src, например src="https://picsum.photos/200"'
+  },
+  {
+    title: "Ссылка", difficulty: 1,
+    desc: "Ссылка не работает — при клике ничего не происходит. Найди ошибку в атрибуте.",
+    variants: [
+      { bad: '<a herf="https://example.com">Нажми</a>', good: /<a[^>]*\bhref\s*=\s*["'][^"']+["']/i },
+      { bad: '<a hreff="https://google.com">Поиск</a>', good: /<a[^>]*\bhref\s*=\s*["'][^"']+["']/i }
+    ],
+    hint: "Атрибут для ссылки называется href. Это частая опечатка!"
+  },
+  {
+    title: "Список", difficulty: 2,
+    desc: "Элементы списка не отображаются как список. Неправильный закрывающий тег.",
+    variants: [
+      { bad: "<ul>\n  <li>Первый</li>\n  <li>Второй</li>\n  <li>Третий</lu>", good: /<ul[^>]*>[\s\S]*<\/ul>/i },
+      { bad: "<ol>\n  <li>Один</li>\n  <li>Два</li>\n</ol1>", good: /<ol[^>]*>[\s\S]*<\/ol>/i }
+    ],
+    hint: "Тег ul закрывается как </ul>. Следи за порядком букв!"
+  },
+  {
+    title: "Атрибуты", difficulty: 3,
+    desc: "Атрибуты сломаны — браузер не понимает стили. Проверь кавычки.",
+    variants: [
+      { bad: '<div class="box style="color: red;">Текст</div>', good: /<div[^>]*class\s*=\s*["']box["'][^>]*style\s*=\s*["'][^"']+["'][^>]*>/i },
+      { bad: '<p class="text style="font-size: 20px;">Привет</p>', good: /<p[^>]*class\s*=\s*["']text["'][^>]*style\s*=\s*["'][^"']+["'][^>]*>/i }
+    ],
+    hint: 'Кавычки не закрыты. Нужно: class="box" style="color: red;"'
+  },
+  {
+    title: "Форма", difficulty: 3,
+    desc: "Кнопка формы не отправляет данные. Неправильный тип кнопки.",
+    variants: [
+      { bad: '<form>\n  <input type="text" name="name">\n  <button type="buton">Отправить</button>\n</form>', good: /<button[^>]*type\s*=\s*["']submit["']/i },
+      { bad: '<form>\n  <input type="email" name="mail">\n  <button type="sybmit">OK</button>\n</form>', good: /<button[^>]*type\s*=\s*["']submit["']/i }
+    ],
+    hint: 'Тип кнопки для отправки — "submit". Сейчас написано с опечаткой.'
+  },
+  {
+    title: "Вложенность", difficulty: 4,
+    desc: "Теги вложены друг в друга неправильно. Исправь порядок закрытия.",
+    variants: [
+      { bad: "<p>Это <strong>важный</p> текст</strong>", good: /<p[^>]*>[\s\S]*<strong[^>]*>[\s\S]*<\/strong>[\s\S]*<\/p>/i },
+      { bad: "<div>Внешний <em>курсив</div> текст</em>", good: /<div[^>]*>[\s\S]*<em[^>]*>[\s\S]*<\/em>[\s\S]*<\/div>/i }
+    ],
+    hint: "Сначала закрывается внутренний тег, потом внешний."
+  },
+  {
+    title: "Полный HTML", difficulty: 4,
+    desc: "Документ невалиден. Не хватает обязательного тега в head.",
+    variants: [
+      { bad: '<!DOCTYPE html>\n<html>\n<head>\n  <meta charset="UTF-8">\n</head>\n<body>\n  <h1>Мой сайт</h1>\n</body>\n</html>', good: /<title[^>]*>[\s\S]*?<\/title>/i },
+      { bad: '<!DOCTYPE html>\n<html>\n<head>\n  <meta charset="utf-8">\n</head>\n<body>\n  <p>Страница</p>\n</body>\n</html>', good: /<title[^>]*>[\s\S]*?<\/title>/i }
+    ],
+    hint: "В <head> должен быть тег <title> с названием страницы."
+  },
+  {
+    title: "Поле ввода", difficulty: 5,
+    desc: "Тег input — одиночный, у него не должно быть закрывающего тега. Убери лишнее.",
+    variants: [
+      { bad: '<input type="text" name="login"></input>', good: /<input[^>]*>(?![\s\S]*<\/input>)/i }
+    ],
+    hint: "Тег <input> — void element. Убери </input>."
+  },
+  {
+    title: "Тег с опечаткой", difficulty: 5,
+    desc: "Один тег написан с ошибкой, из-за чего не работает. Найди его.",
+    variants: [
+      { bad: "<span>Текст</spam>", good: /<span>[\s\S]*<\/span>/i },
+      { bad: "<b>Жирный</b1>", good: /<b>[\s\S]*<\/b>/i }
+    ],
+    hint: "Проверь каждую букву в закрывающем теге."
+  },
+  {
+    title: "Кодировка", difficulty: 6,
+    desc: "Кириллица может отображаться кракозябрами. Не хватает мета-тега.",
+    variants: [
+      { bad: '<!DOCTYPE html>\n<html>\n<head>\n  <title>Тест</title>\n</head>\n<body>\n  <p>Привет</p>\n</body>\n</html>', good: /<meta[^>]*charset\s*=\s*["']?utf-8["']?/i }
+    ],
+    hint: 'Добавь в <head>: <meta charset="UTF-8">'
+  },
+  {
+    title: "Комментарий", difficulty: 6,
+    desc: "Комментарий сломан и ломает всю страницу. Исправь его.",
+    variants: [
+      { bad: '<p>Текст</p>\n<!-- это комментарий </p>', good: /<!--[\s\S]*?-->/ }
+    ],
+    hint: "Комментарий должен закрываться как -->."
+  },
+  {
+    title: "Двойная ошибка", difficulty: 7,
+    desc: "Здесь ДВЕ ошибки: неправильный тег заголовка и опечатка в ссылке. Исправь обе.",
+    variants: [
+      { bad: '<h1>Заголовок</h2>\n<a herf="https://site.com">ссылка</a>', good: /<h1[^>]*>[\s\S]*?<\/h1>[\s\S]*<a[^>]*\bhref\s*=\s*["'][^"']+["']/i }
+    ],
+    hint: "1) Закрой h1 как </h1>. 2) Замени herf на href."
+  },
+  {
+    title: "Вложенный список", difficulty: 7,
+    desc: "Вложенный список сломан — внутренний ul не закрыт. Исправь.",
+    variants: [
+      { bad: "<ul>\n  <li>Фрукты\n    <ul>\n      <li>Яблоко</li>\n      <li>Банан</li>\n  </li>\n</ul>", good: /<ul[\s\S]*<li[\s\S]*<ul[\s\S]*<\/ul>[\s\S]*<\/li>[\s\S]*<\/ul>/i }
+    ],
+    hint: "Внутренний <ul> должен закрыться перед закрытием родительского <li>."
+  },
+  {
+    title: "Форма + метка", difficulty: 8,
+    desc: "label не связан с input, а кнопка имеет неверный тип. Исправь обе ошибки.",
+    variants: [
+      { bad: '<form>\n  <label for="mail">Email</label>\n  <input type="email" id="email">\n  <button type="buton">OK</button>\n</form>', good: /<label[^>]*for\s*=\s*["']mail["'][\s\S]*<input[^>]*id\s*=\s*["']mail["'][\s\S]*<button[^>]*type\s*=\s*["']submit["']/i }
+    ],
+    hint: 'for у label должен совпадать с id у input (сделай оба "mail"), и type="submit".'
+  },
+  {
+    title: "Семантика", difficulty: 8,
+    desc: "Используй семантический тег для навигации вместо div, и закрой его правильно.",
+    variants: [
+      { bad: '<div class="nav">\n  <a href="/">Главная</a>\n  <a href="/about">О нас</a>\n</nav>', good: /<nav[^>]*>[\s\S]*<a[^>]*href[^>]*>[\s\S]*<\/a>[\s\S]*<\/nav>/i }
+    ],
+    hint: "Открывающий тег должен быть <nav>, а не <div class=\"nav\">."
+  },
+  {
+    title: "Множественные ошибки", difficulty: 9,
+    desc: "Три ошибки в одном фрагменте: кавычки, вложенность и опечатка в теге. Найди все.",
+    variants: [
+      { bad: '<div class="box style="padding: 10px;">\n  <p>Текст <strong>жирный</p></strong>\n  <spam>мелочь</spam>\n</div>', good: /<div[^>]*class\s*=\s*["']box["'][^>]*style\s*=\s*["'][^"']+["'][^>]*>[\s\S]*<p[^>]*>[\s\S]*<strong[^>]*>[\s\S]*<\/strong>[\s\S]*<\/p>[\s\S]*<span>[\s\S]*<\/span>[\s\S]*<\/div>/i }
+    ],
+    hint: 'Исправь: 1) кавычки class/style, 2) порядок </strong></p>, 3) <spam> → <span>.'
+  },
+  {
+    title: "Хаос в документе", difficulty: 10,
+    desc: "Полный документ с четырьмя ошибками: DOCTYPE, charset, title, закрытие body. Приведи в порядок.",
+    variants: [
+      { bad: '<!doctype html1>\n<html>\n<head>\n  <meta charset="windows-1251">\n</head>\n<body>\n  <h1>Сайт</h1>\n</html>', good: /<!DOCTYPE\s+html>[\s\S]*<head[\s\S]*<meta[^>]*charset\s*=\s*["']?utf-8["']?[\s\S]*<title[\s\S]*<\/title>[\s\S]*<\/head>[\s\S]*<body[\s\S]*<\/body>[\s\S]*<\/html>/i }
+    ],
+    hint: "1) <!DOCTYPE html> без 1. 2) charset=utf-8. 3) Добавь <title>. 4) Закрой <body>."
+  }
+];
+
+/* ============================================================
+   БИБЛИОТЕКА: "НАПИШИ КОД"
+   ============================================================ */
+const writeLibrary = [
+  {
+    title: "Заголовок", difficulty: 1,
+    desc: "Напиши заголовок h1 с любым текстом.",
+    startCode: "",
+    hint: "<h1>Твой текст</h1>",
+    requirements: [
+      { text: "Есть <h1> и </h1>", check: c => /<h1[^>]*>[\s\S]*<\/h1>/i.test(c) }
+    ]
+  },
+  {
+    title: "Абзац", difficulty: 1,
+    desc: "Напиши абзац текста в теге p.",
+    startCode: "",
+    hint: "<p>Твой текст</p>",
+    requirements: [
+      { text: "Есть <p> и </p>", check: c => /<p[^>]*>[\s\S]*<\/p>/i.test(c) }
+    ]
+  },
+  {
+    title: "Что в head?", difficulty: 2,
+    desc: "Напиши <head> с title и meta charset.",
+    startCode: "",
+    hint: 'Внутри head: <meta charset="UTF-8"> и <title>Моя страница</title>.',
+    requirements: [
+      { text: "Есть <head>", check: c => /<head[\s\S]*<\/head>/i.test(c) },
+      { text: "Есть meta charset", check: c => /<head[\s\S]*<meta[^>]*charset[\s\S]*<\/head>/i.test(c) },
+      { text: "Есть title", check: c => /<head[\s\S]*<title[\s\S]*<\/title>[\s\S]*<\/head>/i.test(c) }
+    ]
+  },
+  {
+    title: "Что в body?", difficulty: 2,
+    desc: "Напиши <body> с заголовком h1 и абзацем p.",
+    startCode: "",
+    hint: "Внутри body: <h1>...</h1> и <p>...</p>.",
+    requirements: [
+      { text: "Есть <body>", check: c => /<body[\s\S]*<\/body>/i.test(c) },
+      { text: "Внутри body есть h1", check: c => /<body[\s\S]*<h1[\s\S]*<\/h1>[\s\S]*<\/body>/i.test(c) },
+      { text: "Внутри body есть p", check: c => /<body[\s\S]*<p[\s\S]*<\/p>[\s\S]*<\/body>/i.test(c) }
+    ]
+  },
+  {
+    title: "Ссылка и картинка", difficulty: 3,
+    desc: "Сделай страницу со ссылкой и изображением.",
+    startCode: "",
+    hint: 'Нужны <a href="...">...</a> и <img src="..." alt="...">.',
+    requirements: [
+      { text: "Есть <a> с href", check: c => /<a[^>]*\bhref\s*=\s*["'][^"']+["'][\s\S]*<\/a>/i.test(c) },
+      { text: "Есть <img> с src", check: c => /<img[^>]*\bsrc\s*=/i.test(c) },
+      { text: "У картинки есть alt", check: c => /<img[^>]*\balt\s*=/i.test(c) }
+    ]
+  },
+  {
+    title: "Список", difficulty: 3,
+    desc: "Создай маркированный список из трёх пунктов.",
+    startCode: "",
+    hint: "Нужен <ul> с тремя <li> внутри.",
+    requirements: [
+      { text: "Есть <ul> и </ul>", check: c => /<ul[\s\S]*<\/ul>/i.test(c) },
+      { text: "Минимум 3 <li>", check: c => (c.match(/<li[\s\S]*?<\/li>/gi) || []).length >= 3 }
+    ]
+  },
+  {
+    title: "Заголовки h1–h3", difficulty: 4,
+    desc: "Напиши страницу с тремя заголовками: h1, h2, h3.",
+    startCode: "",
+    hint: "Порядок: <h1>, потом <h2>, потом <h3>.",
+    requirements: [
+      { text: "Есть <h1>", check: c => /<h1[\s\S]*<\/h1>/i.test(c) },
+      { text: "Есть <h2>", check: c => /<h2[\s\S]*<\/h2>/i.test(c) },
+      { text: "Есть <h3>", check: c => /<h3[\s\S]*<\/h3>/i.test(c) }
+    ]
+  },
+  {
+    title: "Форма входа", difficulty: 5,
+    desc: "Сделай форму с полем для email и кнопкой отправки.",
+    startCode: "",
+    hint: 'Нужны <form>, <input type="email"> и <button type="submit">.',
+    requirements: [
+      { text: "Есть <form>", check: c => /<form[\s\S]*<\/form>/i.test(c) },
+      { text: "Есть <input type=...>", check: c => /<input[^>]*type\s*=/i.test(c) },
+      { text: "Есть <button type=\"submit\">", check: c => /<button[^>]*type\s*=\s*["']submit["']/i.test(c) }
+    ]
+  },
+  {
+    title: "Базовая структура", difficulty: 5,
+    desc: "Напиши минимальную структуру HTML-документа с нуля.",
+    startCode: "",
+    hint: "Нужны: <!DOCTYPE html>, <html>, <head> с <title>, и <body>.",
+    requirements: [
+      { text: "Есть <!DOCTYPE html>", check: c => /<!DOCTYPE\s+html/i.test(c) },
+      { text: "Есть <html> и </html>", check: c => /<html[\s\S]*<\/html>/i.test(c) },
+      { text: "Есть <head> и </head>", check: c => /<head[\s\S]*<\/head>/i.test(c) },
+      { text: "Есть <title>", check: c => /<head[\s\S]*<title[\s\S]*<\/title>[\s\S]*<\/head>/i.test(c) },
+      { text: "Есть <body> и </body>", check: c => /<body[\s\S]*<\/body>/i.test(c) }
+    ]
+  },
+  {
+    title: "Таблица", difficulty: 6,
+    desc: "Создай простую таблицу с заголовком и одной строкой данных.",
+    startCode: "",
+    hint: "Нужны <table>, <tr>, <th>, <td>.",
+    requirements: [
+      { text: "Есть <table>", check: c => /<table[\s\S]*<\/table>/i.test(c) },
+      { text: "Есть <tr> и <th>", check: c => /<tr[\s\S]*<th/i.test(c) },
+      { text: "Есть <td>", check: c => /<td[\s\S]*<\/td>/i.test(c) }
+    ]
+  },
+  {
+    title: "Комментарий в HTML", difficulty: 6,
+    desc: "Добавь HTML-комментарий и абзац текста.",
+    startCode: "",
+    hint: "Комментарий: <!-- текст -->",
+    requirements: [
+      { text: "Есть комментарий", check: c => /<!--[\s\S]*?-->/.test(c) },
+      { text: "Есть <p>", check: c => /<p[\s\S]*<\/p>/i.test(c) }
+    ]
+  },
+  {
+    title: "Семантическая разметка", difficulty: 7,
+    desc: "Используй теги <header>, <nav>, <main>, <footer> в документе.",
+    startCode: "",
+    hint: "Порядок: <header> → <nav> → <main> → <footer>.",
+    requirements: [
+      { text: "Есть <header>", check: c => /<header[\s\S]*<\/header>/i.test(c) },
+      { text: "Есть <nav>", check: c => /<nav[\s\S]*<\/nav>/i.test(c) },
+      { text: "Есть <main>", check: c => /<main[\s\S]*<\/main>/i.test(c) },
+      { text: "Есть <footer>", check: c => /<footer[\s\S]*<\/footer>/i.test(c) }
+    ]
+  },
+  {
+    title: "Связанная форма", difficulty: 8,
+    desc: "Сделай форму: label связан с input через for/id, кнопка submit.",
+    startCode: "",
+    hint: 'for у label и id у input должны совпадать, кнопка type="submit".',
+    requirements: [
+      { text: "Есть <label> с for", check: c => /<label[^>]*\bfor\s*=\s*["'][^"']+["']/i.test(c) },
+      { text: "Есть <input> с id", check: c => /<input[^>]*\bid\s*=\s*["'][^"']+["']/i.test(c) },
+      { text: "Есть <button type=\"submit\">", check: c => /<button[^>]*type\s*=\s*["']submit["']/i.test(c) }
+    ]
+  },
+  {
+    title: "Вложенный список", difficulty: 8,
+    desc: "Сделай список с вложенным подсписком.",
+    startCode: "",
+    hint: "Внутри <li> размести ещё один <ul> с <li>.",
+    requirements: [
+      { text: "Есть внешний <ul>", check: c => /<ul[\s\S]*<\/ul>/i.test(c) },
+      { text: "Есть вложенный <ul>", check: c => (c.match(/<ul/gi) || []).length >= 2 },
+      { text: "Вложен внутри li", check: c => /<li[\s\S]*<ul[\s\S]*<\/ul>[\s\S]*<\/li>/i.test(c) }
+    ]
+  },
+  {
+    title: "Полный документ", difficulty: 9,
+    desc: "Собери полный HTML-документ: doctype, html, head с title и meta, body с h1, p, ссылкой и списком.",
+    startCode: "",
+    hint: "Сначала каркас, потом наполняй body.",
+    requirements: [
+      { text: "Есть <!DOCTYPE html>", check: c => /<!DOCTYPE\s+html/i.test(c) },
+      { text: "Есть <html>", check: c => /<html[\s\S]*<\/html>/i.test(c) },
+      { text: "head с title и meta charset", check: c => /<head[\s\S]*<meta[^>]*charset[\s\S]*<title[\s\S]*<\/title>[\s\S]*<\/head>/i.test(c) || /<head[\s\S]*<title[\s\S]*<\/title>[\s\S]*<meta[^>]*charset[\s\S]*<\/head>/i.test(c) },
+      { text: "body с h1 и p", check: c => /<body[\s\S]*<h1[\s\S]*<\/h1>[\s\S]*<p[\s\S]*<\/p>[\s\S]*<\/body>/i.test(c) },
+      { text: "Есть ссылка в body", check: c => /<body[\s\S]*<a[^>]*href[\s\S]*<\/a>[\s\S]*<\/body>/i.test(c) },
+      { text: "Есть список в body", check: c => /<body[\s\S]*<ul[\s\S]*<\/ul>[\s\S]*<\/body>/i.test(c) }
+    ]
+  },
+  {
+    title: "Страница-визитка", difficulty: 10,
+    desc: "Сделай полноценную страницу: doctype, head (title, meta charset), header с h1, main с p и ссылкой, footer.",
+    startCode: "",
+    hint: "Не забудь про doctype, charset и все семантические теги.",
+    requirements: [
+      { text: "Есть <!DOCTYPE html>", check: c => /<!DOCTYPE\s+html/i.test(c) },
+      { text: "head с title и meta charset", check: c => /<head[\s\S]*<meta[^>]*charset[\s\S]*<title[\s\S]*<\/title>[\s\S]*<\/head>/i.test(c) || /<head[\s\S]*<title[\s\S]*<\/title>[\s\S]*<meta[^>]*charset[\s\S]*<\/head>/i.test(c) },
+      { text: "Есть <header> с h1", check: c => /<header[\s\S]*<h1[\s\S]*<\/h1>[\s\S]*<\/header>/i.test(c) },
+      { text: "Есть <main>", check: c => /<main[\s\S]*<\/main>/i.test(c) },
+      { text: "В main есть <p> и <a href>", check: c => /<main[\s\S]*<p[\s\S]*<\/p>[\s\S]*<a[^>]*href[\s\S]*<\/a>[\s\S]*<\/main>/i.test(c) || /<main[\s\S]*<a[^>]*href[\s\S]*<\/a>[\s\S]*<p[\s\S]*<\/p>[\s\S]*<\/main>/i.test(c) },
+      { text: "Есть <footer>", check: c => /<footer[\s\S]*<\/footer>/i.test(c) }
+    ]
+  }
+];
+
+/* ============================================================
+   КОНФИГУРАЦИЯ СЛОЖНОСТИ 1–10
+   ============================================================ */
+const DIFFICULTY = {
+  1:  { rounds: 3,  hints: 5, name: "Новичок",        desc: "Простейшие ошибки, много подсказок",          minDiff: 1, maxDiff: 2 },
+  2:  { rounds: 4,  hints: 5, name: "Ученик",         desc: "Базовые теги, щедрые подсказки",              minDiff: 1, maxDiff: 3 },
+  3:  { rounds: 5,  hints: 4, name: "Любитель",       desc: "Кавычки и атрибуты в игре",                    minDiff: 1, maxDiff: 4 },
+  4:  { rounds: 5,  hints: 4, name: "Практик",        desc: "Вложенность и структура документа",            minDiff: 2, maxDiff: 5 },
+  5:  { rounds: 6,  hints: 3, name: "Опытный",        desc: "Средний уровень, подсказок меньше",            minDiff: 2, maxDiff: 6 },
+  6:  { rounds: 6,  hints: 3, name: "Продвинутый",    desc: "Кодировки, комментарии, void-теги",            minDiff: 3, maxDiff: 7 },
+  7:  { rounds: 7,  hints: 2, name: "Эксперт",        desc: "Двойные ошибки в одном фрагменте",             minDiff: 4, maxDiff: 8 },
+  8:  { rounds: 7,  hints: 2, name: "Мастер",         desc: "Семантика, формы, множественные ошибки",       minDiff: 5, maxDiff: 9 },
+  9:  { rounds: 8,  hints: 1, name: "Гуру",           desc: "Тройные ошибки, минимум подсказок",            minDiff: 6, maxDiff: 10 },
+  10: { rounds: 8,  hints: 1, name: "Легенда",        desc: "Максимальный хаос — только для избранных",     minDiff: 8, maxDiff: 10 }
+};
+
+/* ============================================================
+   СОСТОЯНИЕ ИГРЫ
+   ============================================================ */
+let mode = 'fix';
+let difficulty = 1;
+let rounds = [];
+let current = 0;
+let score = 0;
+let hintsLeft = 3;
+let mistakes = 0;
+
+const $ = id => document.getElementById(id);
+const editor = $('codeEditor');
+const highlight = $('highlight');
+
+/* ============================================================
+   ПОДСВЕТКА СИНТАКСИСА
+   ============================================================ */
+function escapeHtml(s) {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function highlightCode(code) {
+  if (!code) return '';
+  let out = '';
+  let i = 0;
+  const len = code.length;
+
+  while (i < len) {
+    if (code.substr(i, 9).toUpperCase() === '<!DOCTYPE') {
+      const end = code.indexOf('>', i);
+      if (end === -1) { out += escapeHtml(code.substring(i)); break; }
+      out += '<span class="tok-doctype">' + escapeHtml(code.substring(i, end + 1)) + '</span>';
+      i = end + 1;
+      continue;
+    }
+
+    if (code[i] === '<') {
+      const isClose = code[i + 1] === '/';
+      const tagStart = i;
+      let j = i + 1;
+      if (isClose) j++;
+      while (j < len && /[a-zA-Z0-9]/.test(code[j])) j++;
+
+      if (j === i + 1 && !isClose) {
+        out += '<span class="tok-text">' + escapeHtml(code[i]) + '</span>';
+        i++;
+        continue;
+      }
+
+      let end = code.indexOf('>', j);
+      if (end === -1) end = len - 1;
+      const fullTag = code.substring(tagStart, end + 1);
+
+      out += '<span class="tok-bracket">' + escapeHtml(isClose ? '</' : '<') + '</span>';
+      const tagName = fullTag.substring(isClose ? 2 : 1).split(/[\s\/>]/)[0];
+      out += '<span class="tok-tag">' + escapeHtml(tagName) + '</span>';
+
+      let rest = fullTag.substring((isClose ? 2 : 1) + tagName.length);
+      let k = 0;
+      while (k < rest.length) {
+        const ch = rest[k];
+        if (ch === '>') { out += '<span class="tok-bracket">&gt;</span>'; k++; }
+        else if (ch === '/' && rest[k+1] === '>') { out += '<span class="tok-bracket">/&gt;</span>'; k += 2; }
+        else if (/\s/.test(ch)) { out += escapeHtml(ch); k++; }
+        else if (ch === '=') { out += '<span class="tok-bracket">=</span>'; k++; }
+        else if (ch === '"' || ch === "'") {
+          const q = ch;
+          const sEnd = rest.indexOf(q, k + 1);
+          if (sEnd !== -1) {
+            out += '<span class="tok-string">' + escapeHtml(rest.substring(k, sEnd + 1)) + '</span>';
+            k = sEnd + 1;
+          } else {
+            out += '<span style="color:#ff6b6b;background:rgba(255,107,107,0.15);">' + escapeHtml(rest.substring(k)) + '</span>';
+            k = rest.length;
+          }
+        } else {
+          let aEnd = k;
+          while (aEnd < rest.length && !/[\s=>]/.test(rest[aEnd])) aEnd++;
+          out += '<span class="tok-attr">' + escapeHtml(rest.substring(k, aEnd)) + '</span>';
+          k = aEnd;
+        }
+      }
+      i = end + 1;
+      continue;
+    }
+
+    let textEnd = i;
+    while (textEnd < len && code[textEnd] !== '<') textEnd++;
+    out += '<span class="tok-text">' + escapeHtml(code.substring(i, textEnd)) + '</span>';
+    i = textEnd;
+  }
+  return out;
+}
+
+function updateHighlight() {
+  highlight.innerHTML = highlightCode(editor.value) + '\n';
+}
+editor.addEventListener('input', updateHighlight);
+editor.addEventListener('scroll', () => {
+  highlight.scrollTop = editor.scrollTop;
+  highlight.scrollLeft = editor.scrollLeft;
+});
+
+/* ============================================================
+   УТИЛИТЫ
+   ============================================================ */
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function bump(el) {
+  el.classList.remove('bump');
+  void el.offsetWidth;
+  el.classList.add('bump');
+}
+
+function spawnParticles(x, y, colors) {
+  for (let i = 0; i < 12; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.left = x + 'px';
+    p.style.top = y + 'px';
+    p.style.background = colors[Math.floor(Math.random() * colors.length)];
+    const angle = Math.random() * Math.PI * 2;
+    const dist = 60 + Math.random() * 80;
+    p.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
+    p.style.setProperty('--ty', Math.sin(angle) * dist + 'px');
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 800);
+  }
+}
+
+function launchConfetti() {
+  const colors = ['#48dbfb', '#a29bfe', '#feca57', '#ff6b6b', '#4ade80'];
+  for (let i = 0; i < 80; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.left = Math.random() * 100 + 'vw';
+    c.style.background = colors[Math.floor(Math.random() * colors.length)];
+    c.style.animationDelay = Math.random() * 1 + 's';
+    c.style.animationDuration = (2 + Math.random() * 2) + 's';
+    c.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 5000);
+  }
+}
+
+/* ============================================================
+   ГЕНЕРАЦИЯ РАУНДОВ С УЧЁТОМ СЛОЖНОСТИ
+   ============================================================ */
+function buildRounds() {
+  const conf = DIFFICULTY[difficulty];
+  const lib = mode === 'fix' ? fixLibrary : writeLibrary;
+
+  // Фильтруем задания по сложности
+  const allowed = lib.filter(item =>
+    item.difficulty >= conf.minDiff - 1 && item.difficulty <= conf.maxDiff
+  );
+
+  // Если заданий мало — берём все
+  const pool = allowed.length >= conf.rounds ? allowed : lib;
+
+  // Перемешиваем и берём нужное количество
+  const chosen = shuffle(pool).slice(0, Math.min(conf.rounds, pool.length));
+
+  return chosen.map(item => {
+    if (mode === 'fix') {
+      const variant = item.variants[Math.floor(Math.random() * item.variants.length)];
+      return {
+        title: item.title,
+        desc: item.desc,
+        hint: item.hint,
+        start: variant.bad,
+        isFix: true,
+        difficulty: item.difficulty,
+        check: code => variant.good.test(code)
+      };
+    } else {
+      return {
+        title: item.title,
+        desc: item.desc,
+        hint: item.hint,
+        start: item.startCode || "",
+        isFix: false,
+        difficulty: item.difficulty,
+        requirements: item.requirements,
+        check: code => item.requirements.every(r => r.check(code))
+      };
+    }
+  });
+}
+
+/* ============================================================
+   ОТРИСОВКА УРОВНЯ
+   ============================================================ */
+function loadLevel() {
+  const lvl = rounds[current];
+  $('taskTitle').textContent = lvl.title + '  ·  ' + '★'.repeat(lvl.difficulty) + '☆'.repeat(10 - lvl.difficulty);
+  $('taskDesc').textContent = lvl.desc;
+  editor.value = lvl.start;
+  $('level').textContent = (current + 1) + '/' + rounds.length;
+  $('score').textContent = score;
+  $('hints').textContent = hintsLeft;
+  $('progressBar').style.width = (current / rounds.length * 100) + '%';
+  $('message').className = 'message';
+  $('message').textContent = '';
+  $('preview').style.display = 'none';
+
+  const cl = $('taskChecklist');
+  cl.innerHTML = '';
+  if (lvl.isFix) {
+    cl.style.display = 'none';
+  } else {
+    cl.style.display = 'flex';
+    lvl.requirements.forEach((r, idx) => {
+      const div = document.createElement('div');
+      div.className = 'checklist-item';
+      div.id = 'req-' + idx;
+      div.innerHTML = '<span class="box">✓</span><span>' + escapeHtml(r.text) + '</span>';
+      cl.appendChild(div);
+    });
+  }
+
+  updateHighlight();
+  updateChecklist();
+  editor.focus();
+}
+
+function updateChecklist() {
+  const lvl = rounds[current];
+  if (!lvl || lvl.isFix) return;
+  lvl.requirements.forEach((r, idx) => {
+    const el = $('req-' + idx);
+    if (!el) return;
+    if (r.check(editor.value)) el.classList.add('done');
+    else el.classList.remove('done');
+  });
+}
+
+editor.addEventListener('input', updateChecklist);
+
+/* ============================================================
+   КНОПКИ
+   ============================================================ */
+function checkCode() {
+  const code = editor.value;
+  const lvl = rounds[current];
+  const box = $('codeBox');
+  const msg = $('message');
+
+  if (lvl.check(code)) {
+    const points = 5 + lvl.difficulty * 2 + (lvl.isFix ? 0 : 5);
+    score += points;
+    $('score').textContent = score;
+    bump($('score'));
+    box.classList.add('success-glow');
+    setTimeout(() => box.classList.remove('success-glow'), 600);
+    msg.className = 'message success';
+    msg.textContent = '🎉 Верно! +' + points + ' очков';
+
+    const rect = msg.getBoundingClientRect();
+    spawnParticles(rect.left + rect.width / 2, rect.top + rect.height / 2,
+      ['#4ade80', '#48dbfb', '#feca57']);
+
+    setTimeout(() => {
+      current++;
+      if (current >= rounds.length) showWin();
+      else loadLevel();
+    }, 1200);
+  } else {
+    mistakes++;
+    box.classList.add('error-shake');
+    setTimeout(() => box.classList.remove('error-shake'), 450);
+    msg.className = 'message error';
+    if (lvl.isFix) {
+      msg.textContent = '❌ Пока не правильно. Проверь код ещё раз!';
+    } else {
+      const missing = lvl.requirements.filter(r => !r.check(code)).length;
+      msg.textContent = '❌ Не всё выполнено. Не хватает требований: ' + missing;
+    }
+  }
+}
+
+function showPreview() {
+  const preview = $('preview');
+  preview.style.display = 'block';
+  preview.innerHTML = editor.value;
+}
+
+function showHint() {
+  const msg = $('message');
+  if (hintsLeft <= 0) {
+    msg.className = 'message info';
+    msg.textContent = '💡 Подсказки закончились!';
+    return;
+  }
+  hintsLeft--;
+  $('hints').textContent = hintsLeft;
+  bump($('hints'));
+  msg.className = 'message info';
+  msg.textContent = '💡 ' + rounds[current].hint;
+}
+
+function skipLevel() {
+  current++;
+  if (current >= rounds.length) showWin();
+  else loadLevel();
+}
+
+function showWin() {
+  $('gameArea').style.display = 'none';
+  $('winScreen').style.display = 'block';
+  $('finalScore').textContent = score;
+  $('progressBar').style.width = '100%';
+
+  // Звёзды за прохождение
+  let stars = 3;
+  if (mistakes > rounds.length * 2) stars = 1;
+  else if (mistakes > rounds.length) stars = 2;
+  $('winStars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+
+  $('winText').textContent = mode === 'fix'
+    ? 'Ты настоящий HTML-детектив!'
+    : 'Отличная работа — ты умеешь писать HTML!';
+  launchConfetti();
+}
+
+/* ============================================================
+   ПЕРЕКЛЮЧАТЕЛИ
+   ============================================================ */
+function switchMode(m) {
+  mode = m;
+  $('modeFix').classList.toggle('active', m === 'fix');
+  $('modeWrite').classList.toggle('active', m === 'write');
+  restart();
+}
+
+function setDifficulty(d) {
+  difficulty = d;
+  document.querySelectorAll('.diff-btn').forEach(btn => {
+    btn.classList.toggle('active', parseInt(btn.dataset.d) === d);
+  });
+  const conf = DIFFICULTY[d];
+  $('diffInfo').innerHTML = '<strong>' + conf.name + '</strong> — ' + conf.desc +
+    ' · Раундов: <strong>' + conf.rounds + '</strong> · Подсказок: <strong>' + conf.hints + '</strong>';
+  restart();
+}
+
+function restart() {
+  current = 0;
+  score = 0;
+  mistakes = 0;
+  hintsLeft = DIFFICULTY[difficulty].hints;
+  rounds = buildRounds();
+  $('gameArea').style.display = 'block';
+  $('winScreen').style.display = 'none';
+  loadLevel();
+}
+
+/* ============================================================
+   ИНИЦИАЛИЗАЦИЯ
+   ============================================================ */
+function initDifficultyButtons() {
+  const wrap = $('diffButtons');
+  wrap.innerHTML = '';
+  for (let d = 1; d <= 10; d++) {
+    const btn = document.createElement('button');
+    btn.className = 'diff-btn';
+    btn.dataset.d = d;
+    btn.textContent = d;
+    btn.onclick = () => setDifficulty(d);
+    wrap.appendChild(btn);
+  }
+}
+
+initDifficultyButtons();
+setDifficulty(1);
+</script>
+</body>
+</html>
